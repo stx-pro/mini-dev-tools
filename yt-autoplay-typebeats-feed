@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>STUDIO-X | Live Sync Workspace</title>
+  <style>
+    /* [P1: Styling & Layout] */
+    body { background: #0a0a0a; color: #e0e0e0; font-family: sans-serif; }
+    .container { max-width: 1200px; margin: auto; padding: 20px; }
+    .primary { background: #00e5ff; color: #000; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; }
+    #mainPlayer { width: 100%; height: 400px; background: #000; }
+  </style>
+</head>
+<body>
+
+  <nav id="nav-bar">
+    <div class="nav-logo">STUDIO-X</div>
+  </nav>
+
+  <div class="container" id="main-app">
+    
+    <iframe id="mainPlayer" src="" allowfullscreen></iframe>
+
+    <div class="export-row">
+      <button class="primary" onclick="fetchLiveFeed()">Sync Live Alerts</button>
+    </div>
+
+    <div class="panel">
+      <div id="binStatus">[IDLE]</div>
+      <table id="metadataTable">
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    /* [P6: Logic & State Management] */
+    let activePlaylist = { videos: [] };
+
+    /* [P6.1: DOM Parser Function] */
+    async function fetchLiveFeed() {
+      const feedUrl = 'https://www.google.com/alerts/feeds/11671298136615097495/924632646856698113';
+      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(feedUrl)}`;
+      
+      document.getElementById('binStatus').textContent = '[SYNCING...]';
+
+      try {
+        const response = await fetch(proxyUrl);
+        const data = await response.json();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(data.contents, "application/xml");
+        
+        const entries = xml.querySelectorAll("entry");
+        const newVideos = [];
+
+        /* [P6.2: ID Extraction Loop] */
+        entries.forEach((entry) => {
+          const link = entry.querySelector("link").getAttribute("href");
+          const title = entry.querySelector("title").textContent;
+          const idMatch = link.match(/v%3D([a-zA-Z0-9_-]{11})|v=([a-zA-Z0-9_-]{11})/);
+          
+          if (idMatch) {
+            newVideos.push({ id: idMatch[1] || idMatch[2], title: title });
+          }
+        });
+
+        activePlaylist.videos = newVideos;
+        updateUI();
+        document.getElementById('binStatus').textContent = '[LIVE]';
+        
+      } catch (error) {
+        document.getElementById('binStatus').textContent = '[ERROR]';
+        console.error(error);
+      }
+    }
+
+    /* [P6.3: UI Refresh Function] */
+    function updateUI() {
+      const tableBody = document.getElementById('tableBody');
+      const player = document.getElementById('mainPlayer');
+      
+      tableBody.innerHTML = activePlaylist.videos.map(v => 
+        `<tr><td>${v.title}</td><td>${v.id}</td></tr>`
+      ).join('');
+
+      if(activePlaylist.videos.length > 0) {
+        player.src = `https://www.youtube.com/embed/${activePlaylist.videos[0].id}`;
+      }
+    }
+  </script>
+</body>
+</html>
