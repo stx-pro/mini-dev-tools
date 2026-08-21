@@ -1,0 +1,18 @@
+implementation_id	authority_parent	layer	artifact_or_tab	cell_or_selector	operation	formula_or_value	expected_result	test_status	checked_at_utc	notes
+GS-001	AUTH-CONFIG-0001	SHEET	SETUP	A1:B8	CREATE	key/value configuration table	One editable configuration surface	SPECIFIED	2026-08-21T00:00:00Z	Keep timezone as an IANA name.
+GS-002	AUTH-CONFIG-0001	SHEET	SETUP	A2:B2	SET	PROGRAM_START / user-selected date	Program day derives from this date	SPECIFIED	2026-08-21T00:00:00Z	Use a date value, not formatted text.
+GS-003	AUTH-CONFIG-0001	FORMULA	SETUP	B3	CALCULATE	=MAX(1,INT(TODAY()-B2)+1)	Current program day	SPECIFIED	2026-08-21T00:00:00Z	Named key: PROGRAM_DAY.
+GS-004	AUTH-CONFIG-0001	FORMULA	SETUP	B4	CALCULATE	=MOD(B3-1,7)+1	Cycle day from 1 through 7	SPECIFIED	2026-08-21T00:00:00Z	Day 7 is route-only.
+GS-005	AUTH-CONFIG-0001	FORMULA	SETUP	B5	CALCULATE	=B3-INT(B3/7)	Elapsed capture-days excluding completed Day-7 rows	SPECIFIED	2026-08-21T00:00:00Z	Named key: CAPTURE_DAY_COUNT.
+GS-006	AUTH-CONFIG-0001	FORMULA	SETUP	B6	CALCULATE	=AND(B5>=24,MOD(B5,24)=0)	Archive recommendation at each 24-capture boundary	SPECIFIED	2026-08-21T00:00:00Z	Dashboard persistence carries an unacknowledged recommendation forward.
+GS-007	AUTH-CONFIG-0001	SHEET	AUTHORITY_LOG	A1:AA1	IMPORT	daily-capture/data/record-log-authority.tsv	27 canonical columns loaded	SPECIFIED	2026-08-21T00:00:00Z	Never reorder columns without a schema version bump.
+GS-008	AUTH-CONFIG-0001	VALIDATION	AUTHORITY_LOG	D2:D	LIST	CONFIG,CAPTURE,ROUTE,EVALUATION	Only canonical record types allowed	SPECIFIED	2026-08-21T00:00:00Z	Reject instead of silently coercing.
+GS-009	AUTH-CONFIG-0001	VALIDATION	AUTHORITY_LOG	J2:J	LIST	CONFIG,2400,0800,1600,DAY7,EVAL5	Only canonical slot codes allowed	SPECIFIED	2026-08-21T00:00:00Z	2400 represents local 0000-0759.
+GS-010	AUTH-CONFIG-0001	VALIDATION	AUTHORITY_LOG	U2:U	LIST	TEMP,LOG,PERF	Only canonical route values allowed	SPECIFIED	2026-08-21T00:00:00Z	Allow blank for non-route rows.
+GS-011	AUTH-CONFIG-0001	SHEET	EVALUATIONS	A1:F1	CREATE	program_day,usage,focus,reuse,note,score_percent	Normalized 5-day evaluation view	SPECIFIED	2026-08-21T00:00:00Z	Populate from EVALUATION records.
+GS-012	AUTH-CONFIG-0001	FORMULA	EVALUATIONS	F2	CALCULATE	=ROUND(AVERAGE(B2:D2)/5*100,0)	0-100 evaluation score	SPECIFIED	2026-08-21T00:00:00Z	Copy down.
+GS-013	AUTH-CONFIG-0001	FORMULA	SETUP	B7	CALCULATE	=IF(B3<30,"PENDING",ROUND(AVERAGE(FILTER(EVALUATIONS!F2:F,ISNUMBER(MATCH(EVALUATIONS!A2:A,{5,10,15,20,25,30},0)))),0))	Day-30 readiness percentage	SPECIFIED	2026-08-21T00:00:00Z	Review missing scheduled rows before accepting the score.
+GS-014	AUTH-CONFIG-0001	SHEET	ARCHIVE	A1:AA	FILTER	=FILTER(AUTHORITY_LOG!A:AA,(AUTHORITY_LOG!U:U="LOG")+(AUTHORITY_LOG!U:U="PERF"))	Durable routed records only	SPECIFIED	2026-08-21T00:00:00Z	Do not delete source AUTHORITY_LOG rows.
+GS-015	AUTH-CONFIG-0001	UI	daily-capture/index.html	.capture-row	VERIFY	three forms: 2400,0800,1600	Three visible daily content regions	VERIFIED	2026-08-21T00:00:00Z	Static implementation check.
+GS-016	AUTH-CONFIG-0001	UI	daily-capture/index.html	#day-footer	VERIFY	Day 1 through Day 6 footer plus Day 7 route button	Seven-day route cycle is visible	VERIFIED	2026-08-21T00:00:00Z	Static implementation check.
+GS-017	AUTH-CONFIG-0001	UI	daily-capture/app.js	AUTHORITY_COLUMNS	VERIFY	matches record-log-authority.tsv header	Dashboard export follows authority schema	VERIFIED	2026-08-21T00:00:00Z	Recheck automatically before release.

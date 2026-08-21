@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Daily Aura Capture</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#capture-grid">Skip to today's capture rows</a>
+
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">STX-PRO · MINI DEV TOOLS</p>
+      <h1>Daily Aura Capture</h1>
+      <p class="lede">Three daily checkpoints. Six capture days. One routing day.</p>
+    </div>
+    <div class="day-counter" aria-live="polite">
+      <span id="program-day">Day 1</span>
+      <small id="program-horizon">of 42</small>
+    </div>
+  </header>
+
+  <main>
+    <section class="status-strip" aria-label="Current cycle status">
+      <div><span>Local date</span><strong id="local-date">—</strong></div>
+      <div><span>Cycle</span><strong id="cycle-label">—</strong></div>
+      <div><span>Capture days</span><strong id="capture-day-count">0 / 24</strong></div>
+      <div><span>Day-30 score</span><strong id="day30-score">Pending</strong></div>
+    </section>
+
+    <section class="import-banner" id="import-banner" hidden aria-live="polite">
+      <div>
+        <strong>Bookmarklet capture received</strong>
+        <p id="import-summary"></p>
+      </div>
+      <button id="dismiss-import" class="button ghost" type="button">Dismiss</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">TODAY'S AURA</p>
+          <h2>Three 8-hour content regions</h2>
+        </div>
+        <p class="panel-note">2400 H is the 0000–0759 boundary slot.</p>
+      </div>
+
+      <div class="capture-grid" id="capture-grid">
+        <form class="capture-row" data-slot="2400">
+          <div class="slot-mark">
+            <strong>2400 H</strong>
+            <span>Boundary</span>
+          </div>
+          <label>Capture title<input name="title" maxlength="140" autocomplete="off"></label>
+          <label>Source URL<input name="source_url" type="url" inputmode="url" autocomplete="url"></label>
+          <label class="wide">Note<textarea name="note" rows="2" maxlength="800"></textarea></label>
+          <fieldset class="checks">
+            <legend>Checkpoint</legend>
+            <label><input name="captured" type="checkbox"> Captured</label>
+            <label><input name="reviewed" type="checkbox"> Reviewed</label>
+            <label><input name="complete" type="checkbox"> Complete</label>
+          </fieldset>
+          <button class="button save-slot" type="submit">Save 2400 H</button>
+        </form>
+
+        <form class="capture-row" data-slot="0800">
+          <div class="slot-mark">
+            <strong>0800 H</strong>
+            <span>Build</span>
+          </div>
+          <label>Capture title<input name="title" maxlength="140" autocomplete="off"></label>
+          <label>Source URL<input name="source_url" type="url" inputmode="url" autocomplete="url"></label>
+          <label class="wide">Note<textarea name="note" rows="2" maxlength="800"></textarea></label>
+          <fieldset class="checks">
+            <legend>Checkpoint</legend>
+            <label><input name="captured" type="checkbox"> Captured</label>
+            <label><input name="reviewed" type="checkbox"> Reviewed</label>
+            <label><input name="complete" type="checkbox"> Complete</label>
+          </fieldset>
+          <button class="button save-slot" type="submit">Save 0800 H</button>
+        </form>
+
+        <form class="capture-row" data-slot="1600">
+          <div class="slot-mark">
+            <strong>1600 H</strong>
+            <span>Close</span>
+          </div>
+          <label>Capture title<input name="title" maxlength="140" autocomplete="off"></label>
+          <label>Source URL<input name="source_url" type="url" inputmode="url" autocomplete="url"></label>
+          <label class="wide">Note<textarea name="note" rows="2" maxlength="800"></textarea></label>
+          <fieldset class="checks">
+            <legend>Checkpoint</legend>
+            <label><input name="captured" type="checkbox"> Captured</label>
+            <label><input name="reviewed" type="checkbox"> Reviewed</label>
+            <label><input name="complete" type="checkbox"> Complete</label>
+          </fieldset>
+          <button class="button save-slot" type="submit">Save 1600 H</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel compact">
+        <p class="eyebrow">5-DAY EVALUATION</p>
+        <h2>Usage signal</h2>
+        <p id="evaluation-status">Your next evaluation is on Day 5.</p>
+        <button id="open-evaluation" class="button secondary" type="button">Open evaluation</button>
+      </article>
+
+      <article class="panel compact">
+        <p class="eyebrow">EXPORT</p>
+        <h2>Authority record</h2>
+        <p>Download the current browser records as a Sheets-ready TSV.</p>
+        <div class="button-row">
+          <button id="download-tsv" class="button secondary" type="button">Download TSV</button>
+          <button id="copy-tsv" class="button ghost" type="button">Copy TSV</button>
+        </div>
+      </article>
+
+      <article class="panel compact">
+        <p class="eyebrow">BOOKMARKLET</p>
+        <h2>STX Capture</h2>
+        <p>Drag this link to your bookmarks bar, or copy its address.</p>
+        <div class="button-row">
+          <a id="install-bookmarklet" class="button secondary" href="#">STX Capture</a>
+          <button id="copy-bookmarklet" class="button ghost" type="button">Copy code</button>
+        </div>
+      </article>
+    </section>
+
+    <details class="settings panel compact">
+      <summary>Program settings</summary>
+      <div class="settings-grid">
+        <label>Program start date<input id="start-date" type="date"></label>
+        <button id="save-start-date" class="button secondary" type="button">Save start date</button>
+        <button id="clear-local-data" class="button danger" type="button">Clear local data</button>
+      </div>
+    </details>
+  </main>
+
+  <footer class="cycle-footer" aria-label="Seven-day routing cycle">
+    <ol id="day-footer">
+      <li data-cycle-day="1">Day 1</li>
+      <li data-cycle-day="2">Day 2</li>
+      <li data-cycle-day="3">Day 3</li>
+      <li data-cycle-day="4">Day 4</li>
+      <li data-cycle-day="5">Day 5</li>
+      <li data-cycle-day="6">Day 6</li>
+    </ol>
+    <button id="open-route" class="route-button" type="button">Day 7 · Route</button>
+  </footer>
+
+  <dialog id="route-dialog" aria-labelledby="route-title">
+    <form id="route-form" method="dialog">
+      <p class="eyebrow">DAY 7 ROUTER</p>
+      <h2 id="route-title">Choose the next container</h2>
+      <p>Route the completed six-day capture without deleting the source record.</p>
+      <div class="route-options">
+        <label><input type="radio" name="route" value="TEMP" required><span><strong>TEMP</strong><small>Short-lived working material</small></span></label>
+        <label><input type="radio" name="route" value="LOG"><span><strong>LOG</strong><small>Durable evidence and history</small></span></label>
+        <label><input type="radio" name="route" value="PERF"><span><strong>PERF</strong><small>Metrics, results, and optimization</small></span></label>
+      </div>
+      <label>Routing note<textarea name="note" rows="3" maxlength="500"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button ghost" id="cancel-route" type="button">Cancel</button>
+        <button class="button" id="save-route" value="default">Save route</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="evaluation-dialog" aria-labelledby="evaluation-title">
+    <form id="evaluation-form" method="dialog">
+      <p class="eyebrow">RECURRING CHECKPOINT</p>
+      <h2 id="evaluation-title">5-day data-usage evaluation</h2>
+      <p>Rate each signal from 0 to 5. The Day-30 score is the average of the six scheduled evaluations.</p>
+      <label>Data usefulness <output for="eval-usage">3</output><input id="eval-usage" name="usage" type="range" min="0" max="5" value="3"></label>
+      <label>Focus / clarity <output for="eval-focus">3</output><input id="eval-focus" name="focus" type="range" min="0" max="5" value="3"></label>
+      <label>Reuse value <output for="eval-reuse">3</output><input id="eval-reuse" name="reuse" type="range" min="0" max="5" value="3"></label>
+      <label>Evaluation note<textarea name="note" rows="3" maxlength="500"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button ghost" id="cancel-evaluation" type="button">Cancel</button>
+        <button class="button" id="save-evaluation" value="default">Save evaluation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="archive-dialog" aria-labelledby="archive-title">
+    <form method="dialog">
+      <p class="eyebrow">24-CAPTURE CHECKPOINT</p>
+      <h2 id="archive-title">Archive recommendation</h2>
+      <p>You have reached four six-day captures. Export the authority TSV, then move stable LOG and PERF records to your archive.</p>
+      <div class="dialog-actions">
+        <button class="button ghost" value="later">Later</button>
+        <button class="button" id="archive-export" value="export">Export TSV</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="lifecycle.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
