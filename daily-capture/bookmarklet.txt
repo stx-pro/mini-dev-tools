@@ -1,0 +1,1 @@
+javascript:(()=>{const p={title:document.title,url:location.href,selection:String(getSelection?.()||'').slice(0,600),captured_at:new Date().toISOString()};window.open('https://stx-pro.github.io/mini-dev-tools/daily-capture/#capture='+encodeURIComponent(JSON.stringify(p)),'stxpro-daily-capture','popup,width=960,height=760,noopener,noreferrer')})()
